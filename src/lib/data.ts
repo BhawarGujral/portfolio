@@ -147,23 +147,6 @@ export const projects: Project[] = [
     demo: "https://vimeo.com/1123028426?share=copy",
   },
   {
-    id: "smart-home",
-    title: "Smart Home Manager",
-    blurb:
-      "Spring Boot service for users, devices and notifications in a smart home, with Thymeleaf admin and user dashboards.",
-    image: asset("SmartHomeManager.svg"),
-    tags: ["Java", "Spring Boot", "Thymeleaf", "MySQL"],
-    github: "https://github.com/BhawarGujral/SmartHomeManagerSpring",
-  },
-  {
-    id: "twitter-clone",
-    title: "Twitter Clone API",
-    blurb: "Layered Spring Boot REST API for users and tweets, built to get JPA modelling right.",
-    image: asset("TwitterSpring.svg"),
-    tags: ["Java", "Spring Boot", "JPA", "MySQL"],
-    github: "https://github.com/BhawarGujral/TwitterSpring",
-  },
-  {
     id: "movierating",
     title: "MovieRating.io",
     blurb: "iOS app to browse trending films, search titles and save favourites offline with Core Data.",
@@ -179,35 +162,6 @@ export const projects: Project[] = [
     image: asset("EmotionDetector.svg"),
     tags: ["Java", "Android", "OpenCV"],
     github: "https://github.com/BhawarGujral/ExpressionDetection",
-  },
-  {
-    id: "flappy-bird",
-    title: "Flappy Bird",
-    blurb: "The classic rebuilt in JavaFX, with local high scores and an adjustable speed setting.",
-    image: asset("FlappyBird.svg"),
-    tags: ["Java", "JavaFX"],
-    github: "https://github.com/BhawarGujral/FlappyBird",
-    demo: "https://vimeo.com/1118386921?share=copy#t=0",
-  },
-  {
-    id: "school-management",
-    title: "School Management System",
-    blurb:
-      "Attendance, grades and calendars for admins, teachers and students on Java and Oracle, with a couple of mini-games thrown in.",
-    image: asset("SchoolManagementSystem.svg"),
-    tags: ["Java", "Oracle", "JDBC"],
-    github: "https://github.com/BhawarGujral/Apna-School",
-    demo: "https://docs.google.com/presentation/d/1FFrv-56V24nG4mABR2khXp3iMF79IsNZ/edit?usp=sharing&ouid=103501319821404535178&rtpof=true&sd=true",
-    demoLabel: "Slides",
-  },
-  {
-    id: "weather-app",
-    title: "Weather App",
-    blurb: "Native Android app for live, location-based weather from the OpenWeatherMap API. Plain UI on purpose.",
-    image: asset("WeatherApp.svg"),
-    tags: ["Java", "Android", "REST API"],
-    github: "https://github.com/BhawarGujral/weather-app",
-    demo: "https://vimeo.com/1118386526?share=copy#t=0",
   },
 ];
 
