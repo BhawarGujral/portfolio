@@ -15,7 +15,7 @@ export async function waitFor(check, { timeoutMs = 3000, stepMs = 10 } = {}) {
 }
 
 /** A gateway on a random port with tiny timeouts, pointed at `llamaUrl`. */
-export async function startGateway(llamaUrl, { timeouts = {}, env = {}, ...overrides } = {}) {
+export async function startGateway(llamaUrl, { timeouts = {}, env = {}, deps = {}, ...overrides } = {}) {
   const config = loadConfig(
     // Tests use the public template, so they also pass on a fresh clone without the real file.
     // Saving chats is off unless a test opts in with its own temporary folder.
@@ -25,7 +25,7 @@ export async function startGateway(llamaUrl, { timeouts = {}, env = {}, ...overr
       ...overrides,
     },
   );
-  const gateway = createGateway(config, { log: silentLogger });
+  const gateway = createGateway(config, { log: silentLogger, ...deps });
   const { port } = await gateway.listen(0, "127.0.0.1");
   return { gateway, config, url: `http://127.0.0.1:${port}` };
 }

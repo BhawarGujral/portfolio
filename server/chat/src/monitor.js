@@ -22,6 +22,7 @@ export function createMonitor({
   const recentTps = [];
   const startedAt = now();
   let answersServed = 0;
+  let lastAnswerAt = 0;
   const timers = [];
 
   const state = () => {
@@ -78,8 +79,12 @@ export function createMonitor({
     setWarming: (value) => {
       warming = value;
     },
+    get lastAnswerAt() {
+      return lastAnswerAt;
+    },
     recordAnswer(tokPerSec) {
       answersServed += 1;
+      lastAnswerAt = now();
       if (Number.isFinite(tokPerSec) && tokPerSec > 0) {
         recentTps.push(tokPerSec);
         if (recentTps.length > 20) recentTps.shift();

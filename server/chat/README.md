@@ -98,7 +98,8 @@ npm test           # 47 tests against a fake model; no phone needed
 Settings come from environment variables: `PORT`, `HOST`, `LLAMA_URL`,
 `ALLOWED_ORIGINS`, `SYSTEM_PROMPT_PATH`, `MODEL_NAME`, `MODEL_QUANT`, `CTX_SIZE`,
 `MAX_REPLY_TOKENS`, `MAX_MESSAGE_CHARS`, `MAX_MESSAGES`, `QUEUE_MAX`,
-`MAX_BODY_BYTES`, `TEMP_NAP_C`, `TEMP_RESUME_C` and `BATTERY_CMD` (empty turns
+`MAX_BODY_BYTES`, `TEMP_NAP_C`, `TEMP_RESUME_C`, `KEEP_WARM_MIN` (minutes of quiet before a tiny
+request keeps the model in memory; `0` turns it off) and `BATTERY_CMD` (empty turns
 off battery readings). See `src/config.js` for the defaults.
 
 ## The knowledge file

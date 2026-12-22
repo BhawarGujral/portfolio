@@ -3,7 +3,7 @@
 const ALLOWED_KEYS = new Set([
   "ev", "id", "outcome", "queuedMs", "ttftMs", "genMs", "promptN", "predictedN",
   "tps", "trimmed", "state", "from", "to", "port", "host", "reason", "budget",
-  "systemTokens",
+  "systemTokens", "ms",
 ]);
 
 export function createLogger(write = (line) => process.stdout.write(`${line}\n`)) {

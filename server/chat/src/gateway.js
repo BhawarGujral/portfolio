@@ -102,38 +102,55 @@ export function createGateway(config, deps = {}) {
     }
   }
 
-  // After the model (re)starts, process the system prompt once so the first
-  // real visitor doesn't wait ~30 s for it.
+  // Runs the system prompt through the model once. Slow the first time, about a
+  // second when it is already cached.
+  let lastPrimedAt = 0;
+  async function primeModel(ev) {
+    const handle = queue.enqueue({ front: true });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), config.timeouts.warmupMs);
+    const startedAt = now();
+    try {
+      await handle.granted;
+      await llama.streamCompletion({
+        messages: [
+          { role: "system", content: config.systemPrompt },
+          { role: "user", content: "hi" },
+        ],
+        maxTokens: 1,
+        signal: controller.signal,
+        onDelta: () => {},
+      });
+      log({ ev, outcome: "ok", ms: now() - startedAt });
+    } catch {
+      log({ ev, outcome: "failed", ms: now() - startedAt });
+    } finally {
+      clearTimeout(timer);
+      handle.cancel();
+      lastPrimedAt = now();
+    }
+  }
+
+  // After the model (re)starts, process the system prompt so the first real
+  // visitor doesn't wait ~30 s for it.
   let warmingUp = null;
   function warmUp() {
     if (warmingUp) return warmingUp;
-    warmingUp = (async () => {
-      monitor.setWarming(true);
-      const handle = queue.enqueue({ front: true });
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), config.timeouts.warmupMs);
-      try {
-        await handle.granted;
-        await llama.streamCompletion({
-          messages: [
-            { role: "system", content: config.systemPrompt },
-            { role: "user", content: "hi" },
-          ],
-          maxTokens: 1,
-          signal: controller.signal,
-          onDelta: () => {},
-        });
-        log({ ev: "warmup", outcome: "ok" });
-      } catch {
-        log({ ev: "warmup", outcome: "failed" });
-      } finally {
-        clearTimeout(timer);
-        handle.cancel();
-        monitor.setWarming(false);
-        warmingUp = null;
-      }
-    })();
+    monitor.setWarming(true);
+    warmingUp = primeModel("warmup").finally(() => {
+      monitor.setWarming(false);
+      warmingUp = null;
+    });
     return warmingUp;
+  }
+
+  // Android pushes an idle model out of memory, and the next visitor then waits
+  // ~15 s while it loads back in. A tiny request after a quiet spell keeps it there.
+  // Never runs while someone is chatting, or while the phone is hot or offline.
+  function keepWarm() {
+    if (monitor.state() !== "online" || queue.busy) return;
+    const lastUsedAt = Math.max(lastPrimedAt, monitor.lastAnswerAt);
+    if (now() - lastUsedAt >= config.timeouts.keepWarmMs) return primeModel("keepwarm");
   }
 
   const monitor = createMonitor({
@@ -246,6 +263,7 @@ export function createGateway(config, deps = {}) {
 
   let sweepTimer = null;
   let purgeTimer = null;
+  let keepWarmTimer = null;
 
   return {
     server,
@@ -259,6 +277,8 @@ export function createGateway(config, deps = {}) {
           sweepTimer = setInterval(() => limiter.sweep(), 60_000).unref();
           purgeTranscripts();
           purgeTimer = setInterval(purgeTranscripts, 6 * 60 * 60 * 1000).unref();
+          const { keepWarmMs } = config.timeouts;
+          if (keepWarmMs > 0) keepWarmTimer = setInterval(keepWarm, Math.min(keepWarmMs, 60_000)).unref();
           const address = server.address();
           log({ ev: "listening", host: address.address, port: address.port });
           resolve(address);
@@ -269,6 +289,7 @@ export function createGateway(config, deps = {}) {
       monitor.stop();
       clearInterval(sweepTimer);
       clearInterval(purgeTimer);
+      clearInterval(keepWarmTimer);
       await transcripts?.flush();
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
