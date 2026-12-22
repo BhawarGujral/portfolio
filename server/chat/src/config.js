@@ -81,6 +81,7 @@ export function loadConfig(env = process.env, overrides = {}) {
       batteryPollMs: 60_000,
       batteryTimeoutMs: 5_000,
       warmupMs: 90_000,
+      keepWarmMs: num(env.KEEP_WARM_MIN, 10) * 60_000, // 0 turns it off
       statusCacheMs: 5_000,
     },
   };
