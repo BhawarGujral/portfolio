@@ -1,0 +1,17 @@
+{
+  "name": "journal-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stores the encrypted entries behind bhawargujral.com/journal, served from a Pixel 7 running Termux.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "ALLOWED_ORIGINS=http://localhost:5174 DB_PATH=data/dev.db node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "admin": "node --disable-warning=ExperimentalWarning src/admin.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

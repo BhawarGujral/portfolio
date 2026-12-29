@@ -47,6 +47,13 @@ jobs:
       - name: Type-check and build the site
         run: npm run build
 
+      - name: Journal encryption and sync tests
+        run: npm test
+
+      - name: Journal server tests
+        working-directory: server/journal
+        run: npm test
+
       - name: Chat server tests
         working-directory: server/chat
         run: |
